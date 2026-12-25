@@ -1008,6 +1008,7 @@
         <p id="resultDesc">모기도 물웅덩이도 완벽 차단!</p>
         <div class="card-actions">
           <button class="icon-btn" id="retryBtn">다시 하기</button>
+          <a class="ad-reward-btn" id="retryAdLink" href="https://uplcm.com/4/12502902" target="_blank" rel="noopener noreferrer" style="display:none;"><span class="ad-tag">AD</span> 다시 하기</a>
           <button class="primary-btn" id="nextBtn">다음 스테이지</button>
         </div>
         <div class="result-ad-wrap">
@@ -3248,6 +3249,7 @@
         : '잉크 +180 받고 바로 재도전';
     }
     if (resultAdBtn) resultAdBtn.dataset.mode = won ? 'won' : 'lost';
+    if (typeof syncRetryButton === 'function') syncRetryButton();
     resultOverlay.classList.remove('hidden');
   }
 
@@ -4590,7 +4592,36 @@
     muteBtn.textContent = Sound.muted ? '🔇 음소거' : '🔊 소리';
   });
   startBtn.addEventListener('click', () => { Sound.ensure(); Sound.click(); startOverlay.classList.add('hidden'); mode = 'draw'; updateHUD(); });
-  retryBtn.addEventListener('click', () => { Sound.ensure(); Sound.click(); loadStage(currentStageIdx, false); });
+  const RETRY_COUNT_KEY = 'stray_cat_retry_count_v1';
+  const retryAdLink = document.getElementById('retryAdLink');
+  let retryCount = 0;
+  try { retryCount = parseInt(localStorage.getItem(RETRY_COUNT_KEY) || '0', 10) || 0; } catch (_) {}
+
+  function saveRetryCount() {
+    try { localStorage.setItem(RETRY_COUNT_KEY, String(retryCount)); } catch (_) {}
+  }
+
+  function syncRetryButton() {
+    const isAdRetry = ((retryCount + 1) % 10 === 0);
+    if (retryBtn) retryBtn.style.display = isAdRetry ? 'none' : 'inline-flex';
+    if (retryAdLink) retryAdLink.style.display = isAdRetry ? 'inline-flex' : 'none';
+  }
+
+  retryBtn.addEventListener('click', () => {
+    Sound.ensure(); Sound.click();
+    retryCount++;
+    saveRetryCount();
+    loadStage(currentStageIdx, false);
+  });
+
+  if (retryAdLink) {
+    retryAdLink.addEventListener('click', () => {
+      Sound.ensure(); Sound.click();
+      retryCount++;
+      saveRetryCount();
+      loadStage(currentStageIdx, false);
+    });
+  }
   const AD_WAIT_SEC = 5;
   let footerAdTimer = null;
   let resultAdTimer = null;
